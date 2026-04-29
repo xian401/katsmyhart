@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Baby</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Sacramento&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Poppins', sans-serif;
+            touch-action: none; /* Prevents scrolling on mobile while playing */
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: block;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        h2 {
+            color: #d63384;
+            font-family: 'Sacramento', cursive;
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .highlight {
+            color: #ff4081;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        p.instruction {
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2rem;
+            }
+            
+            p.instruction {
+                font-size: 0.8rem;
+            }
+            
+            #score-board {
+                font-size: 1.1rem;
+            }
+            
+            #timer-display {
+                font-size: 1.2rem;
+                top: 15px;
+                right: 15px;
+            }
+            
+            #start-btn {
+                padding: 12px 30px;
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            #ui-layer {
+                top: 10px;
+            }
+            
+            p.instruction {
+                font-size: 0.7rem;
+            }
+            
+            #score-board {
+                font-size: 1rem;
+            }
+            
+            #timer-display {
+                font-size: 1rem;
+                top: 10px;
+                right: 10px;
+            }
+            
+            #start-btn {
+                padding: 10px 25px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Message Container (Hidden initially) */
+        #message-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 240, 245, 0.95);
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: fadeIn 2s ease;
+        }
+
+        .love-letter {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #ffbad2;
+            position: relative;
+        }
+
+        .love-letter h1 {
+            font-family: 'Sacramento', cursive;
+            color: #ff4081;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .love-text {
+            color: #444;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .love-text {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+            
+            .love-letter h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .love-text {
+                font-size: 0.9rem;
+                line-height: 1.5;
+            }
+            
+            .love-letter {
+                padding: 20px;
+                max-width: 95%;
+            }
+            
+            .love-letter h1 {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+        }
+
+        .highlight {
+            color: #d63384;
+            font-weight: 600;
+        }
+
+        /* Heart Animation in Background of Message */
+        .floating-heart {
+            position: absolute;
+            color: #ff4081;
+            animation: float Up 5s linear infinite;
+            opacity: 0.7;
+            z-index: 15;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        #timer-display {
+            color: #d63384;
+            font-size: 1.5rem;
+            font-weight: 600;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            left: auto;
+            width: auto;
+            text-align: right;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .score-popup {
+            position: fixed;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #ff4081;
+            pointer-events: none;
+            animation: popupFloat 1.5s ease-out forwards;
+        }
+        
+        @keyframes popupFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+        
+        @media (max-width: 480px) {
+            @keyframes popupFloat {
+                0% { transform: translateY(0) scale(1); opacity: 1; }
+                100% { transform: translateY(-40px) scale(1.1); opacity: 0; }
+            }
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: #ff4081;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.4);
+            font-family: 'Sacramento', cursive;
+            transition: transform 0.2s;
+            position: absolute;
+            z-index: 50;
+        }
+        
+        #start-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Prevent text selection on mobile */
+        @media (max-width: 768px) {
+            body {
+                -webkit-user-select: none;
+                user-select: none;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="ui-layer">
+            <h2>Catch My Heart</h2>
+            <p class="instruction">Score 15 in 60 seconds!</p>
+            <h3 id="score-board">Score: 0 / 15</h3>
+            <br>
+            <br>
+            <div id="timer-display">Time: 60s</div>
+        </div>
+        <button id="start-btn" onclick="startGame()">Tap to Start</button>
+        <canvas id="gameCanvas"></canvas>
+        <audio id="winAudio">
+            <source src="ga.mp3" type="audio/mp3">
+        </audio>
+        <audio id="catchAudio" preload="auto"></audio>
+    </div>
+
+    <div id="message-container">
+        <div class="love-letter">
+            <h1>My Loveee</h1>
+            <div class="love-text">
+             <p>Thank you for being the most beautiful part of my life! Every day with you feels like a dream come true. <strong>I love you so much! </strong></p>
+                
+<p>No one in the world is more special to me than you. All my happiness starts with you and ends with you. <span class="highlight">You're my everything, my Love!</span></p>
+                
+<p>I didn't know love could bring this much peace until you came into my life. You're the sweetest gift in my world. </p>
+                
+<p>I just need your company, no matter what the path. Without you, everything feels incomplete. Stay with me always! </p>
+                
+<p>Your smile is my favorite party every day. I promise to never let it fade. <strong>Love you forever! 🎀</strong></p>
+                
+<p style="text-align: right; margin-top: 30px; font-style: italic;"><strong>Your lover -<span class="highlight">Xian</span></strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreBoard = document.getElementById('score-board');
+        const messageContainer = document.getElementById('message-container');
+        const gameContainer = document.getElementById('game-container');
+        const startBtn = document.getElementById('start-btn');
+
+        // Set Canvas Size
+        function resize() {
+            canvas.width = window.innerWidth > 500 ? 400 : window.innerWidth - 20;
+            canvas.height = window.innerHeight * 0.7;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let gameRunning = false;
+        let score = 0;
+        let hearts = [];
+        let obstacles = [];
+        let scorePopups = [];
+        let spawnInterval = 800;
+        let spawnIntervalId = null;
+        let gameTime = 60;
+        let gameTimer = null;
+        let basket = { x: canvas.width / 2 - 30, y: canvas.height - 60, width: 60, height: 60 };
+        
+        // Create Audio Context for catch sound
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playCatchSound() {
+            try {
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(400, now + 0.1);
+                
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } catch(e) {
+                console.log('Audio playback error');
+            }
+        }
+
+        // Handle Controls (Touch & Mouse)
+        function moveBasket(e) {
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            
+            let relativeX = clientX - rect.left;
+            if(relativeX > 0 && relativeX < canvas.width) {
+                basket.x = relativeX - basket.width / 2;
+            }
+        }
+
+        canvas.addEventListener('mousemove', moveBasket);
+        canvas.addEventListener('touchmove', moveBasket, {passive: false});
+
+        function startGame() {
+            startBtn.style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            gameTime = 60;
+            hearts = [];
+            obstacles = [];
+            scorePopups = [];
+            spawnInterval = 800;
+            document.getElementById('timer-display').innerText = 'Time: 60s';
+            scoreBoard.innerText = "Score: 0 / 15";
+            startBtn.innerText = 'Tap to Start';
+            
+            // Start game timer
+            gameTimer = setInterval(() => {
+                gameTime--;
+                document.getElementById('timer-display').innerText = `Time: ${gameTime}s`;
+                if (gameTime <= 0) {
+                    gameOver();
+                }
+            }, 1000);
+            
+            loop();
+            spawnHearts();
+            spawnObstacles();
+        }
+
+        function spawnHearts() {
+            if (!gameRunning) return;
+            spawnIntervalId = setInterval(() => {
+                if (gameRunning) {
+                    hearts.push({
+                        x: Math.random() * (canvas.width - 30),
+                        y: -30,
+                        speed: Math.random() * 3 + 2,
+                        size: Math.random() * 20 + 20
+                    });
+                    // Update difficulty based on score
+                    updateDifficulty();
+                }
+            }, spawnInterval);
+        }
+        
+        function spawnObstacles() {
+            if (!gameRunning) return;
+            setInterval(() => {
+                if (gameRunning && Math.random() > 0.6) {
+                    obstacles.push({
+                        x: Math.random() * (canvas.width - 30),
+                        y: -30,
+                        speed: Math.random() * 2 + 1.5,
+                        size: Math.random() * 15 + 18
+                    });
+                }
+            }, 1000);
+        }
+        
+        function createScorePopup(x, y) {
+            scorePopups.push({
+                x: x,
+                y: y,
+                duration: 1500,
+                elapsed: 0,
+                text: '+1'
+            });
+        }
+        
+        function updateDifficulty() {
+            // Decrease spawn interval as score increases (max spawn rate at score 10)
+            const newInterval = Math.max(300, 800 - (score * 50));
+            if (newInterval !== spawnInterval) {
+                spawnInterval = newInterval;
+                clearInterval(spawnIntervalId);
+                spawnHearts();
+            }
+        }
+
+        function loop() {
+            if (!gameRunning) return;
+            
+            // Clear Canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Basket (Emoji)
+            ctx.font = "50px Arial";
+            ctx.fillText("🧺", basket.x, basket.y + 45);
+
+            // Draw & Move Hearts
+            for (let i = 0; i < hearts.length; i++) {
+                let h = hearts[i];
+                h.y += h.speed;
+                
+                ctx.font = `${h.size}px Arial`;
+                ctx.fillText("💖", h.x, h.y);
+
+                // Collision Detection
+                if (
+                    h.x < basket.x + basket.width + 10 &&
+                    h.x + h.size > basket.x - 10 &&
+                    h.y < basket.y + basket.height + 10 &&
+                    h.y + h.size > basket.y - 10
+                ) {
+                    score++;
+                    playCatchSound();
+                    const rect = canvas.getBoundingClientRect();
+                    createScorePopup(rect.left + h.x, rect.top + h.y);
+                    scoreBoard.innerText = `Score: ${score} / 15`;
+                    hearts.splice(i, 1);
+                    i--;
+                    
+                    // Win Condition
+                    if (score >= 15) {
+                        gameWin();
+                    }
+                } else if (h.y > canvas.height) {
+                    // Remove hearts that go off screen
+                    hearts.splice(i, 1);
+                    i--;
+                }
+            }
+            
+            // Draw & Move Obstacles
+            for (let i = 0; i < obstacles.length; i++) {
+                let obs = obstacles[i];
+                obs.y += obs.speed;
+                
+                ctx.font = `${obs.size}px Arial`;
+                ctx.fillText("💔", obs.x, obs.y);
+                
+                // Collision Detection with Basket (Game Over)
+                if (
+                    obs.x < basket.x + basket.width &&
+                    obs.x + obs.size > basket.x &&
+                    obs.y < basket.y + basket.height &&
+                    obs.y + obs.size > basket.y
+                ) {
+                    gameOver();
+                }
+                
+                // Remove obstacles that go off screen
+                if (obs.y > canvas.height) {
+                    obstacles.splice(i, 1);
+                    i--;
+                }
+            }
+            
+            // Update and draw score popups
+            for (let i = 0; i < scorePopups.length; i++) {
+                let popup = scorePopups[i];
+                popup.elapsed += 16;
+                const progress = popup.elapsed / popup.duration;
+                
+                ctx.font = "bold 24px Arial";
+                ctx.fillStyle = `rgba(255, 64, 129, ${1 - progress})`;
+                ctx.fillText(popup.text, popup.x - canvas.getBoundingClientRect().left, popup.y - canvas.getBoundingClientRect().top - (progress * 60));
+                
+                if (popup.elapsed >= popup.duration) {
+                    scorePopups.splice(i, 1);
+                    i--;
+                }
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        function gameWin() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+            clearInterval(spawnIntervalId);
+            // Play victory music
+            const winAudio = document.getElementById('winAudio');
+            winAudio.play();
+            // Trigger Confetti or Transition
+            gameContainer.style.display = 'none';
+            messageContainer.style.display = 'flex';
+            createFloatingHearts();
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+            clearInterval(spawnIntervalId);
+            startBtn.style.display = 'block';
+            startBtn.innerText = 'Game Over - Try Again!';
+            alert(`Game Over! You scored ${score}/15 with ${gameTime} seconds left.`);
+        }
+
+        function createFloatingHearts() {
+            for(let i=0; i<30; i++) {
+                let heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.className = 'floating-heart';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                document.body.appendChild(heart);
+            }
+        }
+    </script>
+</body>
+</html>
